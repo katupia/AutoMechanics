@@ -1,0 +1,5 @@
+{
+    "Sandbox_AutoMechanics": "AutoMechanics",
+    "Sandbox_AutoMechanics_ConditionLossPercentageThreshold": "Umbral de fallo",
+    "Sandbox_AutoMechanics_ConditionLossPercentageThreshold_tooltip": "Porcentaje de riesgo aceptado de perder condición de las piezas. <LINE> 0 (predeterminado - recomendado para servidores públicos) protegerá la condición de las piezas del vehículo. <LINE> 100 permite que los jugadores hagan lo que quieran (recomendado para servidores privados). <LINE> Solo está activo en clientes multijugador."
+}

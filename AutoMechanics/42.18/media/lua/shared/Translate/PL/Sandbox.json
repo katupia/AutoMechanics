@@ -1,0 +1,5 @@
+{
+    "Sandbox_AutoMechanics": "AutoMechanics",
+    "Sandbox_AutoMechanics_ConditionLossPercentageThreshold": "Próg niepowodzenia",
+    "Sandbox_AutoMechanics_ConditionLossPercentageThreshold_tooltip": "Akceptowany procent ryzyka utraty stanu części. <LINE> 0 (domyślnie - zalecane dla serwerów publicznych) chroni stan części pojazdu. <LINE> 100 pozwala graczom robić, co chcą (zalecane dla serwerów prywatnych). <LINE> Aktywne tylko na klientach wieloosobowych."
+}

@@ -1,0 +1,10 @@
+{
+    "UI_Verbose": "Modo detalhado",
+    "UI_Tooltip_Verbose": "Útil para depuração. <LINE> Causa queda de desempenho. <LINE> Em caso de dúvida, mantenha desativado.",
+    "UI_AutoMechanics_FailThreshold": "Limite de falha",
+    "UI_AutoMechanics_Tooltip_FailThreshold": "Porcentagem de risco aceita de perder condição das peças. <LINE> Pode ser substituído pelas opções sandbox do servidor no MP.",
+    "UI_AutoMechanics_EndPause": "Pausa no final",
+    "UI_AutoMechanics_Tooltip_EndPause": "Pausa o jogo no final do treinamento. <LINE> Sem efeito no MP.",
+    "UI_AutoMechanics_UntilSuccess": "Repetir remover/instalar",
+    "UI_AutoMechanics_Tooltip_UntilSuccess": "Repete as ações de remover/instalar até que tenham sucesso ou se tornem impossíveis."
+}

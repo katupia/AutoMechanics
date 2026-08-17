@@ -1,0 +1,10 @@
+{
+    "UI_Verbose": "Tryb szczegółowy",
+    "UI_Tooltip_Verbose": "Przydatne do debugowania. <LINE> Powoduje spadek wydajności. <LINE> W razie wątpliwości pozostaw wyłączone.",
+    "UI_AutoMechanics_FailThreshold": "Próg niepowodzenia",
+    "UI_AutoMechanics_Tooltip_FailThreshold": "Akceptowany procent ryzyka utraty stanu części. <LINE> Może zostać nadpisane przez opcje piaskownicy serwera w MP.",
+    "UI_AutoMechanics_EndPause": "Pauza na końcu",
+    "UI_AutoMechanics_Tooltip_EndPause": "Pauzuje grę na końcu treningu. <LINE> Brak efektu w MP.",
+    "UI_AutoMechanics_UntilSuccess": "Ponów demontaż/montaż",
+    "UI_AutoMechanics_Tooltip_UntilSuccess": "Ponawia akcje demontażu/montażu, aż się powiodą albo staną się niemożliwe."
+}

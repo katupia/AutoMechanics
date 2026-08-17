@@ -1,0 +1,9 @@
+{
+    "ContextMenu_AutoMechanics": "Mekanik eğit",
+    "ContextMenu_AutoMechanics_UninstallAll": "Hepsini sök",
+    "ContextMenu_AutoMechanics_Continue": "Mekanik eğitimine devam et",
+    "ContextMenu_AutoMechanics_ContinueUninstallAll": "Hepsini sökmeye devam et",
+    "ContextMenu_AutoMechanics_InflateAllTires": "Tüm lastikleri şişir",
+    "ContextMenu_AutoMechanics_AllTiresEnoughPressure": "Tüm lastiklerin basıncı zaten yeterli.",
+    "ContextMenu_AutoMechanics_TiresToInflate": "Şişirilecek lastikler:"
+}

@@ -1,0 +1,10 @@
+{
+    "UI_Verbose": "詳細モード",
+    "UI_Tooltip_Verbose": "デバッグに役立ちます。 <LINE> パフォーマンス低下を引き起こします。 <LINE> 迷った場合は無効のままにしてください。",
+    "UI_AutoMechanics_FailThreshold": "失敗しきい値",
+    "UI_AutoMechanics_Tooltip_FailThreshold": "部品の状態が低下するリスクとして許容する割合です。 <LINE> MPではサーバーのサンドボックス設定で上書きできます。",
+    "UI_AutoMechanics_EndPause": "終了時に一時停止",
+    "UI_AutoMechanics_Tooltip_EndPause": "訓練終了時にゲームを一時停止します。 <LINE> MPでは効果がありません。",
+    "UI_AutoMechanics_UntilSuccess": "取り外し/取り付けを再試行",
+    "UI_AutoMechanics_Tooltip_UntilSuccess": "成功するか不可能になるまで、取り外し/取り付けアクションを再試行します。"
+}

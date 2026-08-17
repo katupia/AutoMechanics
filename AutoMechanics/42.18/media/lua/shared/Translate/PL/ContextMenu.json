@@ -1,0 +1,9 @@
+{
+    "ContextMenu_AutoMechanics": "Trenuj mechanikę",
+    "ContextMenu_AutoMechanics_UninstallAll": "Wymontuj wszystko",
+    "ContextMenu_AutoMechanics_Continue": "Kontynuuj trening mechaniki",
+    "ContextMenu_AutoMechanics_ContinueUninstallAll": "Kontynuuj wymontowywanie wszystkiego",
+    "ContextMenu_AutoMechanics_InflateAllTires": "Napompuj wszystkie opony",
+    "ContextMenu_AutoMechanics_AllTiresEnoughPressure": "Wszystkie opony mają już wystarczające ciśnienie.",
+    "ContextMenu_AutoMechanics_TiresToInflate": "Opony do napompowania:"
+}

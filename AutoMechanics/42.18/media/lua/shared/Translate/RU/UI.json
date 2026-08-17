@@ -1,0 +1,10 @@
+{
+    "UI_Verbose": "Подробный режим",
+    "UI_Tooltip_Verbose": "Полезно для отладки. <LINE> Снижает производительность. <LINE> Если сомневаетесь, оставьте выключенным.",
+    "UI_AutoMechanics_FailThreshold": "Порог неудачи",
+    "UI_AutoMechanics_Tooltip_FailThreshold": "Допустимый процент риска потери состояния деталей. <LINE> Может быть переопределено серверными настройками песочницы в MP.",
+    "UI_AutoMechanics_EndPause": "Пауза в конце",
+    "UI_AutoMechanics_Tooltip_EndPause": "Ставит игру на паузу в конце тренировки. <LINE> Не действует в MP.",
+    "UI_AutoMechanics_UntilSuccess": "Повторять снятие/установку",
+    "UI_AutoMechanics_Tooltip_UntilSuccess": "Повторяет действия снятия/установки, пока они не выполнятся успешно или не станут невозможными."
+}

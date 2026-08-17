@@ -1,0 +1,10 @@
+{
+    "UI_Verbose": "Mode détaillé",
+    "UI_Tooltip_Verbose": "Utile pour le débogage. <LINE> Entraîne une baisse de performance. <LINE> En cas de doute, laissez-le désactivé.",
+    "UI_AutoMechanics_FailThreshold": "Seuil d'échec",
+    "UI_AutoMechanics_Tooltip_FailThreshold": "Pourcentage de risque accepté de perte d'état des pièces. <LINE> Peut être remplacé par les options sandbox du serveur en MP.",
+    "UI_AutoMechanics_EndPause": "Pause à la fin",
+    "UI_AutoMechanics_Tooltip_EndPause": "Met le jeu en pause à la fin de l'entraînement. <LINE> Aucun effet en MP.",
+    "UI_AutoMechanics_UntilSuccess": "Réessayer démontage/installation",
+    "UI_AutoMechanics_Tooltip_UntilSuccess": "Réessaie les actions de démontage/installation jusqu'à ce qu'elles réussissent ou deviennent impossibles."
+}

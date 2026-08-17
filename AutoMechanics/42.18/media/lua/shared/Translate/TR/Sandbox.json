@@ -1,0 +1,5 @@
+{
+    "Sandbox_AutoMechanics": "AutoMechanics",
+    "Sandbox_AutoMechanics_ConditionLossPercentageThreshold": "Başarısızlık eşiği",
+    "Sandbox_AutoMechanics_ConditionLossPercentageThreshold_tooltip": "Parça durumu kaybı için kabul edilen risk yüzdesi. <LINE> 0 (varsayılan - herkese açık sunucular için önerilir) araç parçalarının durumunu korur. <LINE> 100 oyuncuların istediklerini yapmasına izin verir (özel sunucular için önerilir). <LINE> Yalnızca çok oyunculu istemcilerde aktiftir."
+}

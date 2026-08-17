@@ -1,0 +1,5 @@
+{
+    "Sandbox_AutoMechanics": "AutoMechanics",
+    "Sandbox_AutoMechanics_ConditionLossPercentageThreshold": "Seuil d'échec",
+    "Sandbox_AutoMechanics_ConditionLossPercentageThreshold_tooltip": "Pourcentage de risque accepté de perte d'état des pièces. <LINE> 0 (par défaut - recommandé pour les serveurs publics) protégera l'état des pièces de vos véhicules. <LINE> 100 laisse les joueurs faire ce qu'ils veulent (recommandé pour les serveurs privés). <LINE> Actif uniquement sur les clients multijoueurs."
+}

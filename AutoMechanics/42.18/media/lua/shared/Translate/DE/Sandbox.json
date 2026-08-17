@@ -1,0 +1,5 @@
+{
+    "Sandbox_AutoMechanics": "AutoMechanics",
+    "Sandbox_AutoMechanics_ConditionLossPercentageThreshold": "Fehlschlagsschwelle",
+    "Sandbox_AutoMechanics_ConditionLossPercentageThreshold_tooltip": "Akzeptierter Risikoprozentsatz für den Verlust von Teilezustand. <LINE> 0 (Standard - für öffentliche Server empfohlen) schützt den Zustand deiner Fahrzeugteile. <LINE> 100 lässt Spieler tun, was sie wollen (für private Server empfohlen). <LINE> Nur auf Multiplayer-Clients aktiv."
+}

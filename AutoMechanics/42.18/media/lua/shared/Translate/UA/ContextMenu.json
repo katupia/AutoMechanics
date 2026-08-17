@@ -1,0 +1,9 @@
+{
+    "ContextMenu_AutoMechanics": "Тренувати механіку",
+    "ContextMenu_AutoMechanics_UninstallAll": "Зняти все",
+    "ContextMenu_AutoMechanics_Continue": "Продовжити тренування механіки",
+    "ContextMenu_AutoMechanics_ContinueUninstallAll": "Продовжити зняття всього",
+    "ContextMenu_AutoMechanics_InflateAllTires": "Накачати всі шини",
+    "ContextMenu_AutoMechanics_AllTiresEnoughPressure": "У всіх шинах уже достатній тиск.",
+    "ContextMenu_AutoMechanics_TiresToInflate": "Шини для накачування:"
+}

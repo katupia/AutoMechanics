@@ -3,11 +3,21 @@ AutoMechanics = AutoMechanics or {}
 local vanilla_ISInstallVehiclePart_stop = ISInstallVehiclePart.stop
 function ISInstallVehiclePart:stop()
     vanilla_ISInstallVehiclePart_stop(self)
-    
-    if AutoMechanics.onAutoMechanicsTrain_started then
-        --B42.13 Broken: stop is called instead of perform on valid complete cases (with mechanicActionDone sent)
-        --AutoMechanics.StopMechanicsTrain()
-        --if AutoMechanics.getVerbose() then print ("AutoMechanics stop from ISInstallVehiclePart:stop"); end
+
+    if AutoMechanics.onAutoMechanicsTrain_started
+            and AutoMechanics.jobOrganisation
+            and AutoMechanics.jobOrganisation.pendingPart == self.part then
+        AutoMechanics.saveResumeJob("install_stopped")
+        AutoMechanics.requestQueueWatchdog("install_stopped", 50)
+
+        if AutoMechanics.getVerbose() then
+            print("AutoMechanics install action stopped, watchdog scheduled.")
+        end
+    elseif AutoMechanics.untilSuccess.active
+            and AutoMechanics.untilSuccess.player == self.character
+            and AutoMechanics.untilSuccess.part == self.part then
+        -- Manual cancellation must not leave a stale retry state behind.
+        AutoMechanics.clearUntilSuccess(false)
     end
 end
 
@@ -15,20 +25,17 @@ local vanilla_ISInstallVehiclePart_start = ISInstallVehiclePart.start
 function ISInstallVehiclePart:start()
     if AutoMechanics.getVerbose() then print ("AutoMechanics ISInstallVehiclePart:start "..tostring(self.character).." "..tostring(self.part).." "..tostring(AutoMechanics.jobOrganisation and AutoMechanics.jobOrganisation.pendingPart));end
     vanilla_ISInstallVehiclePart_start(self)
-    
-    if AutoMechanics.jobOrganisation then
-        if AutoMechanics.onAutoMechanicsTrain_started then
-            if AutoMechanics.getVerbose() then print ("AutoMechanics continue from ISInstallVehiclePart:perform"); end
-            AutoMechanics.jobOrganisation.pendingJob = "Install";
-            AutoMechanics.jobOrganisation.pendingPart = self.part
-            AutoMechanics.jobOrganisation.pendingTimeSpeed = getGameTime():getTrueMultiplier();
-            if AutoMechanics.OPTIONS.VerboseTimeSpeed then print ("AutoMechanics.ISInstallVehiclePart timespeed = "..getGameTime():getTrueMultiplier()) end
-        elseif AutoMechanics.doUntilSuccess() then
-            AutoMechanics.untilSuccess.timeSpeed = getGameTime():getTrueMultiplier();
-            AutoMechanics.untilSuccess.part = self.part
-            AutoMechanics.untilSuccess.player = self.character
-            AutoMechanics.untilSuccess.item = self.item
-        end
+
+    if AutoMechanics.onAutoMechanicsTrain_started and AutoMechanics.jobOrganisation then
+        if AutoMechanics.getVerbose() then print ("AutoMechanics continue from ISInstallVehiclePart:start"); end
+        AutoMechanics.jobOrganisation.pendingJob = "Install"
+        AutoMechanics.jobOrganisation.pendingPart = self.part
+        AutoMechanics.jobOrganisation.pendingItemId = self.item and self.item:getID() or nil
+        AutoMechanics.jobOrganisation.pendingIsInstall = true
+        AutoMechanics.captureJobTimeSpeed()
+        AutoMechanics.saveResumeJob("install_started")
+    elseif not isServer() and AutoMechanics.doUntilSuccess and AutoMechanics.doUntilSuccess() then
+        AutoMechanics.beginUntilSuccess(self.character, self.part, self.item, true)
     end
 end
 
@@ -41,31 +48,17 @@ end
 local vanilla_ISInstallVehiclePart_complete = ISInstallVehiclePart.complete
 function ISInstallVehiclePart:complete()
     if AutoMechanics.getVerbose() then print ("AutoMechanics ISInstallVehiclePart:complete");end
-    -- hook the result vanilla function from local random
-    -- Albion: needs to be the actual class of the object, not the class that declares the method like you may expect
-    local mt = __classmetatables[IsoPlayer.class].__index
-    local old_sendObjectChange = mt.sendObjectChange
-    
-    local mechanicActionDoneCalled = false
-    local success = false
-    mt.sendObjectChange = function(player, objectChangeEnum, luaTab, ...)
-        local mechanicActionDoneCalledNow = objectChangeEnum == IsoObjectChange.MECHANIC_ACTION_DONE
-        mechanicActionDoneCalled = mechanicActionDoneCalled or mechanicActionDoneCalledNow
-        local successNow = mechanicActionDoneCalledNow and luaTab and luaTab.success
-        success = success or successNow
-        if AutoMechanics.getVerbose() then print ("AutoMechanics sendObjectChange "..tostring(mechanicActionDoneCalledNow).." "..tostring(successNow));end
-        old_sendObjectChange(player, objectChangeEnum, luaTab, ...)
-    end
-    
+
     local completed = vanilla_ISInstallVehiclePart_complete(self)
-    
-    mt.sendObjectChange = old_sendObjectChange--release hook
-    
-    if not mechanicActionDoneCalled then
-        --client will not get any answer (no OnMechanicActionDone) from vanilla when there is no success (aka uninstalled) and no failure (aka degrading part)
-        sendServerCommand(self.character, AutoMechanics.ModKey, AutoMechanics.MechanicActionSilentFailKey, {})
+
+    -- No Java/metatable hook: wait briefly for vanilla's MECHANIC_ACTION_DONE.
+    -- If it never arrives, the queue watchdog preserves a resumable job.
+    if AutoMechanics.onAutoMechanicsTrain_started
+            and AutoMechanics.jobOrganisation
+            and AutoMechanics.jobOrganisation.pendingJob == "Install"
+            and AutoMechanics.jobOrganisation.pendingPart == self.part then
+        AutoMechanics.requestQueueWatchdog("install_complete_waiting_result", AutoMechanics.getMechanicsResultWatchdogMs())
     end
-    
+
     return completed
 end
-

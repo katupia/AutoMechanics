@@ -1,0 +1,5 @@
+{
+    "Sandbox_AutoMechanics": "AutoMechanics",
+    "Sandbox_AutoMechanics_ConditionLossPercentageThreshold": "실패 임계값",
+    "Sandbox_AutoMechanics_ConditionLossPercentageThreshold_tooltip": "부품 내구도 손실을 감수할 허용 위험 비율입니다. <LINE> 0(기본값 - 공개 서버 권장)은 차량 부품의 내구도를 보호합니다. <LINE> 100은 플레이어가 원하는 대로 하도록 허용합니다(비공개 서버 권장). <LINE> 멀티플레이어 클라이언트에서만 적용됩니다."
+}

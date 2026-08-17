@@ -1,0 +1,10 @@
+{
+    "UI_Verbose": "Докладний режим",
+    "UI_Tooltip_Verbose": "Корисно для налагодження. <LINE> Спричиняє зниження продуктивності. <LINE> Якщо не впевнені, залиште вимкненим.",
+    "UI_AutoMechanics_FailThreshold": "Поріг невдачі",
+    "UI_AutoMechanics_Tooltip_FailThreshold": "Прийнятний відсоток ризику втрати стану деталей. <LINE> Може бути перевизначено серверними параметрами пісочниці в MP.",
+    "UI_AutoMechanics_EndPause": "Пауза наприкінці",
+    "UI_AutoMechanics_Tooltip_EndPause": "Ставить гру на паузу наприкінці тренування. <LINE> Не діє в MP.",
+    "UI_AutoMechanics_UntilSuccess": "Повторювати зняття/встановлення",
+    "UI_AutoMechanics_Tooltip_UntilSuccess": "Повторює дії зняття/встановлення, доки вони не завершаться успішно або не стануть неможливими."
+}

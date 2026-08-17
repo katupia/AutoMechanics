@@ -1,0 +1,5 @@
+{
+    "Sandbox_AutoMechanics": "AutoMechanics",
+    "Sandbox_AutoMechanics_ConditionLossPercentageThreshold": "失敗しきい値",
+    "Sandbox_AutoMechanics_ConditionLossPercentageThreshold_tooltip": "部品の状態が低下するリスクとして許容する割合です。 <LINE> 0（デフォルト - 公開サーバー推奨）は車両部品の状態を保護します。 <LINE> 100 はプレイヤーが自由に行動できるようにします（プライベートサーバー推奨）。 <LINE> マルチプレイヤークライアントでのみ有効です。"
+}

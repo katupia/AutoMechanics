@@ -1,0 +1,9 @@
+{
+    "ContextMenu_AutoMechanics": "整備を訓練",
+    "ContextMenu_AutoMechanics_UninstallAll": "すべて取り外す",
+    "ContextMenu_AutoMechanics_Continue": "整備訓練を続ける",
+    "ContextMenu_AutoMechanics_ContinueUninstallAll": "すべて取り外しを続ける",
+    "ContextMenu_AutoMechanics_InflateAllTires": "すべてのタイヤに空気を入れる",
+    "ContextMenu_AutoMechanics_AllTiresEnoughPressure": "すべてのタイヤの空気圧は十分です。",
+    "ContextMenu_AutoMechanics_TiresToInflate": "空気を入れるタイヤ:"
+}

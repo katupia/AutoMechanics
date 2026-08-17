@@ -1,0 +1,9 @@
+{
+    "ContextMenu_AutoMechanics": "정비 훈련",
+    "ContextMenu_AutoMechanics_UninstallAll": "모두 탈거",
+    "ContextMenu_AutoMechanics_Continue": "정비 훈련 이어하기",
+    "ContextMenu_AutoMechanics_ContinueUninstallAll": "모두 탈거 이어하기",
+    "ContextMenu_AutoMechanics_InflateAllTires": "모든 타이어 공기 주입",
+    "ContextMenu_AutoMechanics_AllTiresEnoughPressure": "모든 타이어의 공기압이 이미 충분합니다.",
+    "ContextMenu_AutoMechanics_TiresToInflate": "공기를 주입할 타이어:"
+}

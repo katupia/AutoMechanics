@@ -1,0 +1,9 @@
+{
+    "ContextMenu_AutoMechanics": "Mechanik trainieren",
+    "ContextMenu_AutoMechanics_UninstallAll": "Alles ausbauen",
+    "ContextMenu_AutoMechanics_Continue": "Mechaniktraining fortsetzen",
+    "ContextMenu_AutoMechanics_ContinueUninstallAll": "Alles ausbauen fortsetzen",
+    "ContextMenu_AutoMechanics_InflateAllTires": "Alle Reifen aufpumpen",
+    "ContextMenu_AutoMechanics_AllTiresEnoughPressure": "Alle Reifen haben bereits ausreichend Druck.",
+    "ContextMenu_AutoMechanics_TiresToInflate": "Aufzupumpende Reifen:"
+}

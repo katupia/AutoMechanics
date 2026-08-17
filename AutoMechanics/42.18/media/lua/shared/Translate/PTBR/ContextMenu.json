@@ -1,0 +1,9 @@
+{
+    "ContextMenu_AutoMechanics": "Treinar mecânica",
+    "ContextMenu_AutoMechanics_UninstallAll": "Remover tudo",
+    "ContextMenu_AutoMechanics_Continue": "Continuar treinamento de mecânica",
+    "ContextMenu_AutoMechanics_ContinueUninstallAll": "Continuar remover tudo",
+    "ContextMenu_AutoMechanics_InflateAllTires": "Encher todos os pneus",
+    "ContextMenu_AutoMechanics_AllTiresEnoughPressure": "Todos os pneus já têm pressão suficiente.",
+    "ContextMenu_AutoMechanics_TiresToInflate": "Pneus para encher:"
+}

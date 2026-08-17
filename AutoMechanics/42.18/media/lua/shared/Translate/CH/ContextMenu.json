@@ -1,0 +1,9 @@
+{
+    "ContextMenu_AutoMechanics": "訓練機械維修",
+    "ContextMenu_AutoMechanics_UninstallAll": "全部拆除",
+    "ContextMenu_AutoMechanics_Continue": "繼續訓練機械維修",
+    "ContextMenu_AutoMechanics_ContinueUninstallAll": "繼續全部拆除",
+    "ContextMenu_AutoMechanics_InflateAllTires": "為所有輪胎充氣",
+    "ContextMenu_AutoMechanics_AllTiresEnoughPressure": "所有輪胎的胎壓都已足夠。",
+    "ContextMenu_AutoMechanics_TiresToInflate": "需要充氣的輪胎："
+}

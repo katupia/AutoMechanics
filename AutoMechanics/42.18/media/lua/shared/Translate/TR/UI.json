@@ -1,0 +1,10 @@
+{
+    "UI_Verbose": "Ayrıntılı mod",
+    "UI_Tooltip_Verbose": "Hata ayıklama için kullanışlıdır. <LINE> Performans kaybına neden olur. <LINE> Emin değilsen kapalı tut.",
+    "UI_AutoMechanics_FailThreshold": "Başarısızlık eşiği",
+    "UI_AutoMechanics_Tooltip_FailThreshold": "Parça durumu kaybı için kabul edilen risk yüzdesi. <LINE> MP'de sunucu sandbox seçenekleri tarafından geçersiz kılınabilir.",
+    "UI_AutoMechanics_EndPause": "Bitişte duraklat",
+    "UI_AutoMechanics_Tooltip_EndPause": "Eğitimin sonunda oyunu duraklatır. <LINE> MP'de etkisi yoktur.",
+    "UI_AutoMechanics_UntilSuccess": "Sökme/takmayı yeniden dene",
+    "UI_AutoMechanics_Tooltip_UntilSuccess": "Sökme/takma işlemlerini başarılı olana veya imkânsız hale gelene kadar yeniden dener."
+}

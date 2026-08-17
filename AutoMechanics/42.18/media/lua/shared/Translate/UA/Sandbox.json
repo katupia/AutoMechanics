@@ -1,0 +1,5 @@
+{
+    "Sandbox_AutoMechanics": "AutoMechanics",
+    "Sandbox_AutoMechanics_ConditionLossPercentageThreshold": "Поріг невдачі",
+    "Sandbox_AutoMechanics_ConditionLossPercentageThreshold_tooltip": "Прийнятний відсоток ризику втрати стану деталей. <LINE> 0 (за замовчуванням — рекомендовано для публічних серверів) захищає стан деталей ваших транспортних засобів. <LINE> 100 дозволяє гравцям робити що завгодно (рекомендовано для приватних серверів). <LINE> Активно лише на клієнтах у багатокористувацькій грі."
+}

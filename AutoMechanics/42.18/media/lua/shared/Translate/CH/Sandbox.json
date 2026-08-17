@@ -1,0 +1,5 @@
+{
+    "Sandbox_AutoMechanics": "AutoMechanics",
+    "Sandbox_AutoMechanics_ConditionLossPercentageThreshold": "失敗閾值",
+    "Sandbox_AutoMechanics_ConditionLossPercentageThreshold_tooltip": "允許零件耐久損失的風險百分比。 <LINE> 0（預設 - 建議公開伺服器使用）會保護車輛零件的耐久。 <LINE> 100 讓玩家自行承擔任何風險（建議私人伺服器使用）。 <LINE> 僅在多人遊戲用戶端生效。"
+}

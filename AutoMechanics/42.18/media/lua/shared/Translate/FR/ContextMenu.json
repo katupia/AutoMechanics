@@ -1,0 +1,9 @@
+{
+    "ContextMenu_AutoMechanics": "Entraîner la mécanique",
+    "ContextMenu_AutoMechanics_UninstallAll": "Tout démonter",
+    "ContextMenu_AutoMechanics_Continue": "Continuer l'entraînement mécanique",
+    "ContextMenu_AutoMechanics_ContinueUninstallAll": "Continuer à tout démonter",
+    "ContextMenu_AutoMechanics_InflateAllTires": "Gonfler tous les pneus",
+    "ContextMenu_AutoMechanics_AllTiresEnoughPressure": "Tous les pneus ont déjà une pression suffisante.",
+    "ContextMenu_AutoMechanics_TiresToInflate": "Pneus à gonfler :"
+}

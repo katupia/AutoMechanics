@@ -1,0 +1,10 @@
+{
+    "UI_Verbose": "Ausführlicher Modus",
+    "UI_Tooltip_Verbose": "Nützlich zum Debuggen. <LINE> Verursacht Leistungseinbußen. <LINE> Im Zweifel deaktiviert lassen.",
+    "UI_AutoMechanics_FailThreshold": "Fehlschlagsschwelle",
+    "UI_AutoMechanics_Tooltip_FailThreshold": "Akzeptierter Risikoprozentsatz für den Verlust von Teilezustand. <LINE> Kann im MP durch Server-Sandbox-Optionen überschrieben werden.",
+    "UI_AutoMechanics_EndPause": "Pause am Ende",
+    "UI_AutoMechanics_Tooltip_EndPause": "Pausiert das Spiel am Ende des Trainings. <LINE> Keine Wirkung im MP.",
+    "UI_AutoMechanics_UntilSuccess": "Ein-/Ausbau wiederholen",
+    "UI_AutoMechanics_Tooltip_UntilSuccess": "Wiederholt Ein-/Ausbau-Aktionen, bis sie erfolgreich sind oder unmöglich werden."
+}

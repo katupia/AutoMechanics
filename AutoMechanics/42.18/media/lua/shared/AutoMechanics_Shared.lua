@@ -1,6 +1,5 @@
 AutoMechanics = AutoMechanics or {}
 AutoMechanics.ModKey = 'AutoMechanics'
-AutoMechanics.MechanicActionSilentFailKey = 'mechanicActionSilentFail'
 
 
 function AutoMechanics.getVerbose()

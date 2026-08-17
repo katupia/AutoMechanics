@@ -1,0 +1,10 @@
+{
+    "UI_Verbose": "상세 모드",
+    "UI_Tooltip_Verbose": "디버그에 유용합니다. <LINE> 성능 저하를 유발합니다. <LINE> 확실하지 않다면 비활성화 상태로 두세요.",
+    "UI_AutoMechanics_FailThreshold": "실패 임계값",
+    "UI_AutoMechanics_Tooltip_FailThreshold": "부품 내구도 손실을 감수할 허용 위험 비율입니다. <LINE> MP에서는 서버 샌드박스 옵션으로 덮어쓸 수 있습니다.",
+    "UI_AutoMechanics_EndPause": "종료 시 일시 정지",
+    "UI_AutoMechanics_Tooltip_EndPause": "훈련이 끝날 때 게임을 일시 정지합니다. <LINE> MP에서는 효과가 없습니다.",
+    "UI_AutoMechanics_UntilSuccess": "탈거/장착 재시도",
+    "UI_AutoMechanics_Tooltip_UntilSuccess": "성공하거나 불가능해질 때까지 탈거/장착 작업을 다시 시도합니다."
+}
