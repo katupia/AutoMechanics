@@ -1,5 +1,64 @@
 AutoMechanics = AutoMechanics or {}
 
+-- Build 42.20 MP may briefly expose the same InventoryItem through more than
+-- one visible container while an inventory transaction is reconciling. Vanilla
+-- VehicleUtils.getItems() then adds the same ID twice, which produces duplicate
+-- install entries in the vehicle context menu. De-duplicate only identical IDs;
+-- genuinely separate parts keep their separate entries.
+local function installVehicleItemsDedup()
+    if AutoMechanics._vehicleItemsDedupInstalled then return end
+    if not VehicleUtils or not VehicleUtils.getItems then return end
+
+    AutoMechanics._vehicleItemsDedupInstalled = true
+    AutoMechanics._vehicleItemsGetItemsVanilla = VehicleUtils.getItems
+
+    local function dedupeItemMap(itemMap)
+        if not itemMap then return itemMap end
+
+        for _, items in pairs(itemMap) do
+            if items and #items > 1 then
+                local seen = {}
+                local writeIndex = 1
+
+                for readIndex = 1, #items do
+                    local item = items[readIndex]
+                    local itemId = item and item:getID() or nil
+                    -- Real InventoryItems normally have a positive unique ID. If a
+                    -- modded/transient item does not, fall back to its object identity
+                    -- so unrelated unknown-ID items are never collapsed together.
+                    local key = (itemId and itemId > 0)
+                        and ("id:" .. tostring(itemId))
+                        or ("ref:" .. tostring(item))
+
+                    if not seen[key] then
+                        seen[key] = true
+                        items[writeIndex] = item
+                        writeIndex = writeIndex + 1
+                    end
+                end
+
+                for index = #items, writeIndex, -1 do
+                    items[index] = nil
+                end
+            end
+        end
+
+        return itemMap
+    end
+
+    function VehicleUtils.getItems(playerNum)
+        local typeToItem, tagToItem = AutoMechanics._vehicleItemsGetItemsVanilla(playerNum)
+        return dedupeItemMap(typeToItem), dedupeItemMap(tagToItem)
+    end
+end
+
+installVehicleItemsDedup()
+-- Normally VehicleUtils is already available when this file loads. Keep the
+-- GameStart retry for unusual mod/load orders without replacing anything twice.
+if Events and Events.OnGameStart then
+    Events.OnGameStart.Add(installVehicleItemsDedup)
+end
+
 
 function AutoMechanics.gameSpeedMultiplierToGameSpeed(multiplier)
     if multiplier == 40 then return 4 end
@@ -9,18 +68,22 @@ function AutoMechanics.gameSpeedMultiplierToGameSpeed(multiplier)
     return 1
 end
 
-function AutoMechanics.getConditionLossPercentage(player, part)--returns 0 when part condition cannot decrease on install/uninstall action.
-    local installTable = part:getTable('uninstall')
+function AutoMechanics.getConditionLossPercentage(player, part)--returns the failure percentage, or nil if the part cannot be safely evaluated.
+    --Vanilla's own ISInstallVehiclePart:complete() and ISUninstallVehiclePart:complete() both
+    --roll success against the "install" table's skills unconditionally, regardless of direction
+    --("uninstall" is only ever read for its .complete() callback, never for the skill roll) and
+    --without any nil-guard: a part with an "uninstall" table but no "install" table already
+    --crashes vanilla's own uninstall action. So there is nothing safe to fall back to here; a
+    --missing install table just means this part cannot be evaluated/trained.
+    local installTable = part:getTable('install')
     if not installTable then
-        installTable = part:getTable('install')--some mods break install table but not uninstall one
+        if AutoMechanics.getVerbose() then print ("AutoMechanics.getConditionLossPercentage no install table, part not safely trainable"); end
+        return nil
     end
-    if AutoMechanics.getVerbose() then print ("AutoMechanics.getConditionLossPercentage "..tostring(installTable or 'nil')); end
-    local success, failure = false, true
-    if installTable then
-        local perks = installTable.skills;--notice we use only the install table (like VehicleCommands). this may break over time.
-        local perksTable = VehicleUtils.getPerksTableForChr(perks, player)
-        success, failure = VehicleUtils.calculateInstallationSuccess(perks, player, perksTable);
-    end
+
+    local perks = installTable.skills;
+    local perksTable = VehicleUtils.getPerksTableForChr(perks, player)
+    local success, failure = VehicleUtils.calculateInstallationSuccess(perks, player, perksTable);
     if AutoMechanics.getVerbose() then print ("AutoMechanics.getConditionLossPercentage"..tostring(player)..tostring(failure)..tostring(part:getItemType())); end
     return failure
 end
@@ -46,8 +109,9 @@ function AutoMechanics.getPartValidForTrainingState(player, part)
         );
     end
     
-    local isUninstallable = part:getItemType() and not part:getItemType():isEmpty() and part:getInventoryItem() and part:getTable('uninstall') and part:getCategory() ~= "nodisplay";--notice we use only the uninstall table. this may break over time.
-    isUninstallable = isUninstallable and AutoMechanics.getConditionLossPercentage(player, part) <= AutoMechanics.getConditionLossPercentageThreshold();--so we filter on perk level at start. we won't do it if we get the required level during that session.
+    local isUninstallable = part:getItemType() and not part:getItemType():isEmpty() and part:getInventoryItem() and part:getTable('uninstall') and part:getCategory() ~= "nodisplay";
+    local lossPercentage = isUninstallable and AutoMechanics.getConditionLossPercentage(player, part);--so we filter on perk level at start. we won't do it if we get the required level during that session.
+    isUninstallable = isUninstallable and lossPercentage ~= nil and lossPercentage <= AutoMechanics.getConditionLossPercentageThreshold();--nil means vanilla itself cannot roll this part (no install table): never offer it for training
     local isUninstallableNow = isUninstallable and part:getVehicle():canUninstallPart(player, part)
 
     if isUninstallableNow then return 2; end--ok for main job list
@@ -56,7 +120,10 @@ function AutoMechanics.getPartValidForTrainingState(player, part)
 end
 
 function AutoMechanics.getInventoryItem(player, itemId)--returns the item only if it is in player main inventory (not recursing into bags-in-bags)
-    return player:getInventory():getItemWithID(itemId)
+    if not player or itemId == nil or itemId == -1 then return nil end
+    local playerInv = player:getInventory()
+    if not playerInv then return nil end
+    return playerInv:getItemWithID(itemId)
 end
 
 function AutoMechanics.dropBrokenItems(player)
@@ -96,7 +163,11 @@ function AutoMechanics.getAnyItemOnPlayerThatMatchesThatPart(player, part)
         --if any type is owned by the player
         if typeToItem[part:getItemType():get(i)] then
             for j,v in ipairs(typeToItem[part:getItemType():get(i)]) do
-                return v;--return first valid item met
+                -- A broken part may still be waiting for its server-authoritative
+                -- floor transfer in MP. Never select it for re-installation.
+                if v and not v:isBroken() then
+                    return v;--return first valid item met
+                end
             end
         end
     end
