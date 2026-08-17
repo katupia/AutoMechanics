@@ -4,16 +4,16 @@ require "AutoMechanics"
 local vanilla_ISPathFindAction_stop = ISPathFindAction.stop
 function ISPathFindAction:stop()
     vanilla_ISPathFindAction_stop(self);
-    if AutoMechanics.isAutoMechanicsTrain_started() then
+    if AutoMechanics.isAutoMechanicsTrain_started(self.character) then
         if self.character:hasHitReaction() then-- attacked by Z
-            AutoMechanics.StopMechanicsTrain(true);--stop and freeze
+            AutoMechanics.StopMechanicsTrain(self.character, true, nil, "pathfind_hit_reaction");--stop and freeze
         else-- failed pathfinding
             --try going away from car center with 1 distance
             local playerPosX = self.character:getX();
             local playerPosY = self.character:getY();
             local playerPosZ = self.character:getZ() or 0;
-            local vehiclePosX = AutoMechanics.getVehicle():getX();
-            local vehiclePosY = AutoMechanics.getVehicle():getY();
+            local vehiclePosX = AutoMechanics.getVehicle(self.character):getX();
+            local vehiclePosY = AutoMechanics.getVehicle(self.character):getY();
             local deltaX = playerPosX - vehiclePosX;
             local deltaY = playerPosY - vehiclePosY;
             local normH = math.sqrt(deltaX*deltaX+deltaY*deltaY);
@@ -33,8 +33,8 @@ function ISPathFindAction:stop()
             ); end
             
             ISTimedActionQueue.add(ISPathFindAction:pathToLocationF(self.character, targetX, targetY, targetZ))
-            
-            AutoMechanics.doPendingJob();--and retry
+
+            AutoMechanics.doPendingJob(self.character);--and retry
         end
     end
 end

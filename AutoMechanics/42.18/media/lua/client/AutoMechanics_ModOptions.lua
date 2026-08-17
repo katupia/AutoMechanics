@@ -2,10 +2,11 @@ require "AutoMechanics"
 
 -- Storage array for all of our options
 AutoMechanics.OPTIONS = {
-    Verbose        = nil,
-    EndPause       = nil,
-    UntilSuccess   = nil,
-    FailThreshold  = nil,
+    Verbose             = nil,
+    EndPause            = nil,
+    UntilSuccess        = nil,
+    FailThreshold       = nil,
+    SkipXpCooldownParts = nil,
 }
 
 -- Hello! In this example, I'll be showing you all of the new Native ModOptions that is available to us!
@@ -25,6 +26,7 @@ local function ModOptions()
     AutoMechanics.OPTIONS.EndPause      = options:addTickBox("1", getText("UI_AutoMechanics_EndPause"), false, getText("UI_AutoMechanics_Tooltip_EndPause"))
     AutoMechanics.OPTIONS.UntilSuccess  = options:addTickBox("2", getText("UI_AutoMechanics_UntilSuccess"), true, getText("UI_AutoMechanics_Tooltip_UntilSuccess"))
     AutoMechanics.OPTIONS.Verbose       = options:addTickBox("3", getText("UI_Verbose"), false, getText("UI_Tooltip_Verbose"))
+    AutoMechanics.OPTIONS.SkipXpCooldownParts = options:addTickBox("5", getText("UI_AutoMechanics_SkipXpCooldownParts"), true, getText("UI_AutoMechanics_Tooltip_SkipXpCooldownParts"))
 
     -- NOTE:
     --- You DO NOT have to store the items like I have.
@@ -41,8 +43,8 @@ ModOptions()
 
 
 
-function AutoMechanics.getWaitCycle()--TODO implement when MP comes
-    return AutoMechanics.OPTIONS.WaitCycles and AutoMechanics.OPTIONS.WaitCycles:getValue()
+function AutoMechanics.getWaitCycle()
+    return AutoMechanics.OPTIONS.WaitCycles and AutoMechanics.OPTIONS.WaitCycles:getValue() or 10
 end
 
 function AutoMechanics.getConditionLossPercentageThresholdServer()
@@ -59,8 +61,8 @@ end
 function AutoMechanics.getConditionLossPercentageThreshold()
     local clientThreshold = AutoMechanics.getConditionLossPercentageThresholdClient()
     local serverThreshold = AutoMechanics.getConditionLossPercentageThresholdServer()
-    if AutoMechanics.OPTIONS.Verbose then print ("Engine threshold. client="..clientThreshold.." server="..serverThreshold) end
-    if serverThreshold < clientThreshold then
+    if AutoMechanics.getVerbose() then print ("Engine threshold. client="..clientThreshold.." server="..serverThreshold) end
+    if (isClient() or isServer()) and serverThreshold < clientThreshold then
         return serverThreshold
     else
         return clientThreshold
@@ -68,18 +70,22 @@ function AutoMechanics.getConditionLossPercentageThreshold()
 end
 
 function AutoMechanics.getEndPause()
-    return AutoMechanics.OPTIONS.EndPause and AutoMechanics.OPTIONS.EndPause:getValue()
+    return AutoMechanics.OPTIONS.EndPause and AutoMechanics.OPTIONS.EndPause:getValue() or false
 end
 
 function AutoMechanics.doUntilSuccess()
-    return AutoMechanics.OPTIONS.UntilSuccess and AutoMechanics.OPTIONS.UntilSuccess:getValue()
+    return AutoMechanics.OPTIONS.UntilSuccess and AutoMechanics.OPTIONS.UntilSuccess:getValue() or false
 end
 
 function AutoMechanics.getConditionLossPercentageThresholdClient()
-    return AutoMechanics.OPTIONS.FailThreshold and AutoMechanics.OPTIONS.FailThreshold:getValue()
+    return AutoMechanics.OPTIONS.FailThreshold and AutoMechanics.OPTIONS.FailThreshold:getValue() or 100
 end
 
 function AutoMechanics.getVerboseClient()
-    return AutoMechanics.OPTIONS.Verbose and AutoMechanics.OPTIONS.Verbose:getValue()
+    return AutoMechanics.OPTIONS.Verbose and AutoMechanics.OPTIONS.Verbose:getValue() or false
+end
+
+function AutoMechanics.getSkipXpCooldownParts()
+    return AutoMechanics.OPTIONS.SkipXpCooldownParts and AutoMechanics.OPTIONS.SkipXpCooldownParts:getValue() or false
 end
 

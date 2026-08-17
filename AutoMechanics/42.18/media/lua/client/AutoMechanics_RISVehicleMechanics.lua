@@ -1,10 +1,11 @@
 require "AutoMechanics"
+require "Vehicles/TimedActions/ISPathFindAction"
 
 --hook the menu to install our button
 local genuine_ISVehicleMechanics_onListRightMouseUp = ISVehicleMechanics.onListRightMouseUp
 function ISVehicleMechanics:onListRightMouseUp(x,y)
     genuine_ISVehicleMechanics_onListRightMouseUp(self,x,y);
-    
+
     local trueself = self.parent;--PZ mixes ISVehicleMechanics uses between parent and children, onListRightMouseUp is called on children. but children are not initialized.
     if AutoMechanics.getVerbose() then print ("AutoMechanics ISVehicleMechanics:onListRightMouseUp. playernum= "..trueself.playerNum); end
     if trueself and not trueself.context then--in cases doPart never created the menu, we do it
@@ -14,114 +15,129 @@ function ISVehicleMechanics:onListRightMouseUp(x,y)
 end
 
 local genuine_ISVehicleMechanics_doPartContextMenu = ISVehicleMechanics.doPartContextMenu
-function ISVehicleMechanics:doPartContextMenu(part,x,y)
-    --self:lookForFixingRecipeBugInOtherMods(part,x,y)
-    genuine_ISVehicleMechanics_doPartContextMenu(self,part,x,y);
-    
+function ISVehicleMechanics:doPartContextMenu(part, x, y)
+    genuine_ISVehicleMechanics_doPartContextMenu(self, part, x, y)
+
     if self.context and not self.inhibitAutoMechanics_doPartContextMenu then
+        self:addAutoMechanicsInflateAllTiresButton(part)
         self:addAutoMechanicsButtons()
     end
 end
 
 local genuine_ISVehicleMechanics_onRightMouseUp = ISVehicleMechanics.onRightMouseUp
 function ISVehicleMechanics:onRightMouseUp(x, y)
+    local part = self:getMouseOverPart(x, y)
+
     self.inhibitAutoMechanics_doPartContextMenu = true
-    genuine_ISVehicleMechanics_onRightMouseUp(self,x,y);
+    genuine_ISVehicleMechanics_onRightMouseUp(self, x, y)
     self.inhibitAutoMechanics_doPartContextMenu = false
 
-    if not self.context then--in cases doPart never created the menu, we do it
+    if not self.context then
         self.context = ISContextMenu.get(self.playerNum, x + self:getAbsoluteX(), y + self:getAbsoluteY())
     end
+
+    self:addAutoMechanicsInflateAllTiresButton(part)
     self:addAutoMechanicsButtons()
 end
 
---------
+--AutoMechanics training
+function ISVehicleMechanics:onAutoMechanicsTrain(player, vehicle)
+    if AutoMechanics.getVerbose() then print("ISVehicleMechanics:onAutoMechanicsTrain " .. tostring(vehicle)); end
+
+    AutoMechanics.clearResumeJob(vehicle)
+
+    AutoMechanics.getState(player).uninstallOnly = false
+    startAutoMechanicsTraining(player, vehicle)
+    AutoMechanics.doPendingJob(player, vehicle)
+end
+
+--AutoMechanics uninstall all
+function ISVehicleMechanics:onAutoMechanicsUninstallAll(player, vehicle)
+    if AutoMechanics.getVerbose() then print("ISVehicleMechanics:onAutoMechanicsUninstallAll " .. tostring(vehicle)); end
+
+    AutoMechanics.clearResumeJob(vehicle)
+
+    AutoMechanics.getState(player).uninstallOnly = true
+    startAutoMechanicsTraining(player, vehicle)
+    AutoMechanics.doPendingJob(player, vehicle)
+end
+
+function ISVehicleMechanics:onAutoMechanicsResume(player, vehicle)
+    if AutoMechanics.getVerbose() then print("ISVehicleMechanics:onAutoMechanicsResume " .. tostring(vehicle)); end
+
+    if AutoMechanics.resumeMechanicsTraining(player, vehicle) then
+        AutoMechanics.doPendingJob(player, vehicle)
+        return
+    end
+
+    AutoMechanics.getState(player).uninstallOnly = false
+    startAutoMechanicsTraining(player, vehicle)
+    AutoMechanics.doPendingJob(player, vehicle)
+end
+
 function ISVehicleMechanics:addAutoMechanicsButtons()
+    local resumeOption = nil
+    local resumeJob = nil
+
+    if not AutoMechanics.isAutoMechanicsTrain_started(self.chr) then
+        resumeJob = AutoMechanics.getResumeJob(self.vehicle)
+    end
+
+    if resumeJob then
+        local resumeText
+
+        if resumeJob.uninstallOnly then
+            resumeText = AutoMechanics.getTextOrFallback("ContextMenu_AutoMechanics_ContinueUninstallAll", "Continue Uninstall All")
+        else
+            resumeText = AutoMechanics.getTextOrFallback("ContextMenu_AutoMechanics_Continue", "Continue Train Mechanics")
+        end
+
+        resumeOption = self.context:addOption(resumeText, self, ISVehicleMechanics.onAutoMechanicsResume, self.chr, self.vehicle)
+    end
+
     local trainOption = self.context:addOption(getText("ContextMenu_AutoMechanics"), self, ISVehicleMechanics.onAutoMechanicsTrain, self.chr, self.vehicle)
     local unallOption = self.context:addOption(getText("ContextMenu_AutoMechanics_UninstallAll"), self, ISVehicleMechanics.onAutoMechanicsUninstallAll, self.chr, self.vehicle)
-    local description = getText("Tooltip_craft_Needs") .. " : <LINE>";
-    local foundARecipe = false
-    for i=0,self.vehicle:getPartCount()-1 do
-        local part = self.vehicle:getPartByIndex(i)
-        local keyvalues = part:getTable("uninstall");
-        if keyvalues and keyvalues.recipes and keyvalues.recipes ~= "" then
-            for _,recipe in ipairs(keyvalues.recipes:split(";")) do
-                if not self.chr:isRecipeKnown(recipe) then
-                    description = description .. " <RED> " .. getText("Tooltip_vehicle_requireRecipe", getRecipeDisplayName(recipe)) .. " <LINE>";
-                else
-                    description = description .. " <RGB:1,1,1> " .. getText("Tooltip_vehicle_requireRecipe", getRecipeDisplayName(recipe)) .. " <LINE>";
-                end
-                foundARecipe = true
-            end
-        end
-        if foundARecipe then break end--Do only the first recipe found
+
+    -- Grey out Train Mechanics when clicking it would do nothing right now: either every
+    -- uninstallable part is on XP cooldown, every remaining part is blocked behind another
+    -- one, or the character is missing tools/recipes/skill for all of them. Uninstall All is
+    -- never gated this way - it always has something to do as long as any part is
+    -- uninstallable, regardless of XP. Computed once and reused for the tooltip below so the
+    -- two can never disagree about why.
+    local availability = AutoMechanics.analyzeTrainMechanicsAvailability(self.chr, self.vehicle)
+
+    -- Ask the server to confirm the real XP-cooldown state for these candidate parts (see
+    -- AutoMechanics_XpCooldownSync.lua) - IsoPlayer.mechanicsItem isn't synced to the client in
+    -- true MP, so the analysis above may be using stale/no cooldown data until this answers.
+    -- Fire-and-forget: this menu (and its notAvailable/tooltip below) is NOT rebuilt when the
+    -- response arrives, only the cache is refreshed for the next time the menu opens.
+    AutoMechanics.requestXpCooldownInfo(self.chr, self.vehicle, availability.jobListAvailable, availability.jobListMaybe)
+
+    trainOption.notAvailable = not availability.wouldDoAnything
+
+    -- The extra "why is it greyed out" line only makes sense for the XP-farming flow, not
+    -- Uninstall All (which strips the vehicle regardless of XP eligibility/reachability).
+    local baseDescription = AutoMechanics.getTrainMechanicsTooltipDescription(self.chr, self.vehicle)
+    local trainDescription = baseDescription .. AutoMechanics.getTrainAvailabilityTooltipLine(availability)
+
+    local trainTooltip = AutoMechanics.buildToolTip(trainDescription, true)
+    local uninstallAllTooltip = AutoMechanics.buildToolTip(baseDescription, true)
+
+    trainOption.toolTip = trainTooltip
+    unallOption.toolTip = uninstallAllTooltip
+
+    if resumeOption then
+        resumeOption.toolTip = (resumeJob.uninstallOnly and uninstallAllTooltip or trainTooltip)
     end
-    description = description .. AutoMechanics.getTooltipLine(self.chr, "Screwdriver", ItemTag.SCREWDRIVER)--tag
-    description = description .. AutoMechanics.getTooltipLine(self.chr, "Wrench"     , ItemTag.WRENCH)--tag
-    description = description .. AutoMechanics.getTooltipLine(self.chr, "LugWrench"  , ItemTag.LUG_WRENCH)--tag
-    description = description .. AutoMechanics.getTooltipLine(self.chr, "Jack")--item
-    description = description .. AutoMechanics.getTooltipLineThreshold()
-    --description = description .. AutoMechanics.getTooltipLine(self.chr, "TirePump"   )--useless for mechanics training
-    local tooltip = ISToolTip:new();
-    tooltip:initialise();
-    tooltip:setVisible(true);
-    tooltip.description = description
-    trainOption.toolTip = tooltip
-    unallOption.toolTip = tooltip
-    if AutoMechanics.getVerbose() then print ("AutoMechanics "..tostring(trainOption.tooltip and trainOption.tooltip.description or 'nil')); end
-    --weak attempt to get joypad working without being able to test it
-    if JoypadState.players[self.playerNum+1] and self.context:getIsVisible() then
+
+    if AutoMechanics.getVerbose() then
+        print("AutoMechanics " .. tostring(trainOption.tooltip and trainOption.tooltip.description or "nil"))
+    end
+
+    if JoypadState.players[self.playerNum + 1] and self.context:getIsVisible() then
         self.context.mouseOver = 1
         self.context.origin = self
-        JoypadState.players[self.playerNum+1].focus = self.context
-        updateJoypadFocus(JoypadState.players[self.playerNum+1])
-    end
-end
-
-
---tool functions
-function AutoMechanics.getTooltipLine(player, itemType, tag)
-    local item = nil
-    if tag then
-        item = player:getInventory():getFirstTagRecurse(tag)
-        if item and not itemType then itemType = "tag" end--for log consistency
-    elseif itemType then
-        item = player:getInventory():getFirstTypeRecurse(itemType)
-    end
-    if item then
-        if AutoMechanics.getVerbose() then print ("AutoMechanics AutoMechanics.getTooltipLine with "..itemType); end
-        return " <RGB:1,1,1>" .. item:getDisplayName() .. " 1/1 <LINE>";
-    elseif itemType then
-        item = instanceItem("Base."..itemType);--"Base."..itemType or just itemType ?
-        if AutoMechanics.getVerbose() then print ("AutoMechanics AutoMechanics.getTooltipLine miss "..itemType); end
-        return " <RED>" .. item:getDisplayName() .. " 0/1 <LINE>";
-    end
-end
-
-function AutoMechanics.getTooltipLineThreshold()
-    local clientThreshold = AutoMechanics.getConditionLossPercentageThresholdClient()
-    local serverThreshold = AutoMechanics.getConditionLossPercentageThresholdServer()
-    if serverThreshold < clientThreshold then
-        return " <RGB:1,1,1>".. getText("Tooltip_chanceFailure") .. " " .. serverThreshold .. "% (server) <LINE>";
-    else
-        return " <RGB:1,1,1>".. getText("Tooltip_chanceFailure") .. " " .. clientThreshold .. "% (client) <LINE>";
-    end
-
-end
-
-function ISVehicleMechanics:lookForFixingRecipeBugInOtherMods(part,x,y)
-    if UIManager.getSpeedControls():getCurrentGameSpeed() == 0 then return; end
-
-    local playerObj = getSpecificPlayer(self.playerNum);
-    if playerObj:getVehicle() ~= nil and not (isDebugEnabled() or (isClient() and (isAdmin() or getAccessLevel() == "moderator"))) then return end
-
-    if part:getItemType() and not part:getItemType():isEmpty() then
-        local partInventoryItem = part:getInventoryItem()
-        if partInventoryItem then
-            local fixingList = FixingManager.getFixes(partInventoryItem);--TODO parse fixing manually because this is broken by obsolete mods.
-            if part:getScriptPart():isRepairMechanic() and not fixingList and partInventoryItem.getFullName then
-                print("WARNING Vanilla (at least B42.18) is likely to block the Mechanical Context Menu because of a missing/invalid fixing recipe for the vehicle part item " .. partInventoryItem:getFullName())
-            end
-        end
+        JoypadState.players[self.playerNum + 1].focus = self.context
+        updateJoypadFocus(JoypadState.players[self.playerNum + 1])
     end
 end
