@@ -333,6 +333,7 @@ function AutoMechanics.captureJobTimeSpeed(player)
 end
 
 function AutoMechanics.restoreJobTimeSpeed(player)
+    if isClient() then return end -- Vanilla does not allow local time-speed control on MP clients.
     local state = AutoMechanics.peekState(player)
     if not state or not state.jobOrganisation then return end
     if getGameSpeed() == 0 then return end
@@ -372,7 +373,8 @@ function AutoMechanics.StopMechanicsTrain(player, forcePause, discardResume, sou
 
     AutoMechanics.jobs[player] = nil
 
-    if not othersActive then
+    -- Match vanilla 42.20: MP clients never change local game speed.
+    if not othersActive and not isClient() then
         local freeze = forcePause == true or AutoMechanics.getEndPause()
         if freeze then
             setGameSpeed(0)
@@ -423,11 +425,12 @@ AutoMechanics.OnTickUntilSuccess = function()
                     untilSuccess.timeSpeed = 1
                     untilSuccess.part = nil
                     untilSuccess.item = nil
-                    if not anyOtherJobActive(player) then
+                    -- Vanilla does not allow local time-speed control on MP clients.
+                    if not isClient() and not anyOtherJobActive(player) then
                         setGameSpeed(1)
                         getGameTime():setMultiplier(1)
                     end
-                elseif untilSuccess.timeSpeed and untilSuccess.timeSpeed > getGameTime():getTrueMultiplier() then
+                elseif not isClient() and untilSuccess.timeSpeed and untilSuccess.timeSpeed > getGameTime():getTrueMultiplier() then
                     setGameSpeed(AutoMechanics.gameSpeedMultiplierToGameSpeed(untilSuccess.timeSpeed))
                     getGameTime():setMultiplier(untilSuccess.timeSpeed)
                 end
