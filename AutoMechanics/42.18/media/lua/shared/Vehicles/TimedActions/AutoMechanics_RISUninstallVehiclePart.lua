@@ -73,12 +73,6 @@ function ISUninstallVehiclePart:complete()
     local item = self.part and self.part:getInventoryItem()
     local itemId = item and item:getID()
 
-    local isServerPatchOn = false
-    if not ISInventoryPage then--patch up for vanilla 42.13.1
-        ISInventoryPage = {}
-        isServerPatchOn = true
-    end
-
     -- hook the result vanilla function from local random
     -- Albion: needs to be the actual class of the object, not the class that declares the method like you may expect
     local mt = __classmetatables[IsoPlayer.class].__index
@@ -98,10 +92,6 @@ function ISUninstallVehiclePart:complete()
     local ok, completed = pcall(vanilla_ISUninstallVehiclePart_complete, self)
 
     mt.sendObjectChange = old_sendObjectChange--release hook, even if vanilla complete() errored
-
-    if isServerPatchOn then--remove patch for vanilla 42.13.1
-        ISInventoryPage = nil
-    end
 
     if not mechanicActionDoneCalled then
         --client will not get any answer (no OnMechanicActionDone) from vanilla when there is no success (aka uninstalled) and no failure (aka degrading part) but this never occurs anyway because failure is 100percent

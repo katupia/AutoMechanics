@@ -238,7 +238,9 @@ function AutoMechanics.getTrainMechanicsTooltipDescription(chr, vehicle)
                 if not shownRecipes[recipe] then
                     shownRecipes[recipe] = true
 
-                    if not chr:isRecipeKnown(recipe) then
+                    -- isRecipeActuallyKnown ignores the "see unlearnt recipes" sandbox display
+                    -- option, so this tooltip doesn't lie about a requirement being met.
+                    if not chr:isRecipeActuallyKnown(recipe) then
                         description = description .. " <RED> " .. getText("Tooltip_vehicle_requireRecipe", getRecipeDisplayName(recipe)) .. " <LINE>"
                     else
                         description = description .. " <RGB:1,1,1> " .. getText("Tooltip_vehicle_requireRecipe", getRecipeDisplayName(recipe)) .. " <LINE>"
